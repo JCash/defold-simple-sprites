@@ -1,0 +1,38 @@
+local DISPLAY_WIDTH = tonumber(sys.get_config("display.width"))
+local DISPLAY_HEIGHT = tonumber(sys.get_config("display.height"))
+
+local SPAWN_COUNT = 100
+local MIN_SPEED = 70
+local MAX_SPEED = 140
+local HALF_SPRITE_SIZE = 16
+
+local function random_world_position()
+  local min_x = 0 + HALF_SPRITE_SIZE
+  local max_x = DISPLAY_WIDTH - HALF_SPRITE_SIZE
+  local min_y = 0 + HALF_SPRITE_SIZE
+  local max_y = DISPLAY_HEIGHT - HALF_SPRITE_SIZE
+  return vmath.vector3(
+    min_x + math.random() * (max_x - min_x),
+    min_y + math.random() * (max_y - min_y),
+    0
+  )
+end
+
+local function random_velocity()
+  local angle = math.random() * math.pi * 2.0
+  local speed = MIN_SPEED + math.random() * (MAX_SPEED - MIN_SPEED)
+  return math.cos(angle) * speed, math.sin(angle) * speed
+end
+
+function init(self)
+  math.randomseed(os.time())
+
+  for _ = 1, SPAWN_COUNT do
+    local position = random_world_position()
+    local vx, vy = random_velocity()
+    factory.create("#sprite_factory", position, nil, {
+      velocity_x = vx,
+      velocity_y = vy,
+    })
+  end
+end

@@ -1,0 +1,39 @@
+local abs = math.abs
+local DISPLAY_WIDTH = tonumber(sys.get_config("display.width"))
+local DISPLAY_HEIGHT = tonumber(sys.get_config("display.height"))
+local HALF_DISPLAY_WIDTH = DISPLAY_WIDTH * 0.5
+local HALF_DISPLAY_HEIGHT = DISPLAY_HEIGHT * 0.5
+
+go.property("velocity_x", 0)
+go.property("velocity_y", 0)
+go.property("sprite_size", 32)
+
+local function clamp_and_bounce(value, min_value, max_value, velocity_component)
+  if value > max_value then
+    return max_value, -abs(velocity_component)
+  elseif value < min_value then
+    return min_value, abs(velocity_component)
+  end
+  return value, velocity_component
+end
+
+function init(self)
+  self.velocity = vmath.vector3(self.velocity_x, self.velocity_y, 0)
+  self.half_size = self.sprite_size * 0.5
+end
+
+function update(self, dt)
+  local pos = go.get_position()
+  pos.x = pos.x + self.velocity.x * dt
+  pos.y = pos.y + self.velocity.y * dt
+
+  local min_x = 0 + self.half_size
+  local max_x = DISPLAY_WIDTH - self.half_size
+  local min_y = 0 + self.half_size
+  local max_y = DISPLAY_HEIGHT - self.half_size
+
+  pos.x, self.velocity.x = clamp_and_bounce(pos.x, min_x, max_x, self.velocity.x)
+  pos.y, self.velocity.y = clamp_and_bounce(pos.y, min_y, max_y, self.velocity.y)
+
+  go.set_position(pos)
+end
